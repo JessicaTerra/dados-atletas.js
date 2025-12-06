@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Informações do Atleta</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background-color: #f4f4f4;
+        }
+
+        h1 {
+            color: #084680;
+        }
+
+        form {
+            background-color: #74b1ed;
+            padding: 20px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 20px;
+        }
+
+        input[type="text"],
+        input[type="number"] {
+            width: 120px;
+            padding: 5px;
+            margin: 5px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+        }
+
+        button {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            background-color: #0C54BE;
+            color: white;
+            cursor: pointer;
+        }
+
+        button:hover {
+            background-color: #094A9C;
+        }
+
+        .resultado {
+            background-color: #fff;
+            padding: 15px;
+            border-radius: 6px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            margin-bottom: 10px;
+        }
+    </style>
+</head>
+
+<body>
+    <h1>Cadastro e Avaliação do Atleta</h1>
+
+    <form id="form-atleta">
+        <label>Nome: </label>
+        <input type="text" id="nome" required><br><br>
+
+        <label>Idade: </label>
+        <input type="number" id="idade" min="1" required>
+
+        <label>Peso (kg): </label>
+        <input type="number" id="peso" step="0.1" min="1" required>
+
+        <label>Altura (m): </label>
+        <input type="number" id="altura" step="0.01" min="0.5" required><br><br>
+
+        <label>Notas (5 valores, 1 a 10): </label>
+        <input type="number" id="nota1" min="1" max="10" step="0.01" required>
+        <input type="number" id="nota2" min="1" max="10" step="0.01" required>
+        <input type="number" id="nota3" min="1" max="10" step="0.01" required>
+        <input type="number" id="nota4" min="1" max="10" step="0.01" required>
+        <input type="number" id="nota5" min="1" max="10" step="0.01" required><br><br>
+
+        <button type="submit">Calcular Avaliação</button>
+    </form>
+
+    <div id="resultados"></div>
+
+    <script>
+        class Atleta {
+            constructor(nome, idade, peso, altura, notas) {
+                this.nome = nome;
+                this.idade = idade;
+                this.peso = peso;
+                this.altura = altura;
+                this.notas = notas;
+                this.categoria = this.calculaCategoria();
+                this.imc = this.calculaIMC();
+                this.mediaValida = this.calculaMediaValida();
+            }
+
+            calculaCategoria() {
+                if (this.idade >= 9 && this.idade <= 11) return "Infantil";
+                if (this.idade >= 12 && this.idade <= 13) return "Juvenil";
+                if (this.idade >= 14 && this.idade <= 15) return "Intermediário";
+                if (this.idade >= 16 && this.idade <= 30) return "Adulto";
+                return "Sem categoria";
+            }
+
+            calculaIMC() {
+                return this.peso / (this.altura * this.altura);
+            }
+
+            calculaMediaValida() {
+                const notasOrdenadas = [...this.notas].sort((a, b) => a - b);
+                const notasValidas = notasOrdenadas.slice(1, 4);
+                const soma = notasValidas.reduce((acc, val) => acc + val, 0);
+                return soma / notasValidas.length;
+            }
+
+            obtemNomeAtleta() { return this.nome; }
+            obtemIdadeAtleta() { return this.idade; }
+            obtemPesoAtleta() { return this.peso; }
+            obtemNotasAtleta() { return this.notas; }
+            obtemCategoria() { return this.categoria; }
+            obtemIMC() { return this.imc; }
+            obtemMediaValida() { return this.mediaValida; }
+        }
+
+        const form = document.getElementById("form-atleta");
+        const resultadosDiv = document.getElementById("resultados");
+
+        form.addEventListener("submit", function (event) {
+            event.preventDefault();
+
+            const nome = document.getElementById("nome").value;
+            const idade = parseInt(document.getElementById("idade").value);
+            const peso = parseFloat(document.getElementById("peso").value);
+            const altura = parseFloat(document.getElementById("altura").value);
+            const notas = [
+                parseFloat(document.getElementById("nota1").value),
+                parseFloat(document.getElementById("nota2").value),
+                parseFloat(document.getElementById("nota3").value),
+                parseFloat(document.getElementById("nota4").value),
+                parseFloat(document.getElementById("nota5").value)
+            ];
+
+            const atleta = new Atleta(nome, idade, peso, altura, notas);
+
+            const resultadoHTML = `
+                <div class="resultado">
+                    <strong>Nome:</strong> ${atleta.obtemNomeAtleta()}<br>
+                    <strong>Idade:</strong> ${atleta.obtemIdadeAtleta()}<br>
+                    <strong>Peso:</strong> ${atleta.obtemPesoAtleta()} kg<br>
+                    <strong>Altura:</strong> ${atleta.altura} m<br>
+                    <strong>Notas:</strong> ${atleta.obtemNotasAtleta().join(", ")}<br>
+                    <strong>Categoria:</strong> ${atleta.obtemCategoria()}<br>
+                    <strong>IMC:</strong> ${atleta.obtemIMC().toFixed(2)}<br>
+                    <strong>Média válida:</strong> ${atleta.obtemMediaValida().toFixed(6)}
+                </div>
+            `;
+            resultadosDiv.insertAdjacentHTML("beforeend", resultadoHTML);
+
+            form.reset();
+        });
+    </script>
+</body>
+
+</html>
